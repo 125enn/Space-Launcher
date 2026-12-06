@@ -1,0 +1,11 @@
+'use strict';
+const test=require('node:test');const assert=require('node:assert/strict');const {normalizeWebsite,createWebsiteEntry}=require('../src/core');
+test('adds HTTPS when no scheme is supplied',()=>assert.equal(normalizeWebsite('example.com'),'https://example.com/'));
+test('keeps HTTP URLs',()=>assert.equal(normalizeWebsite('http://example.com'),'http://example.com/'));
+test('rejects unsupported protocols',()=>assert.throws(()=>normalizeWebsite('file:///etc/passwd')));
+test('rejects embedded credentials',()=>assert.throws(()=>normalizeWebsite('https://user:pass@example.com')));
+test('rejects invalid hosts',()=>assert.throws(()=>normalizeWebsite('https://not a host')));
+test('rejects invalid ports',()=>assert.throws(()=>normalizeWebsite('https://example.com:99999')));
+test('trims input',()=>assert.equal(normalizeWebsite('  example.com  '),'https://example.com/'));
+test('requires app name',()=>assert.throws(()=>createWebsiteEntry(' ','example.com')));
+test('limits app name length',()=>assert.throws(()=>createWebsiteEntry('x'.repeat(41),'example.com')));
