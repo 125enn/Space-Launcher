@@ -1,0 +1,31 @@
+{
+  "name": "ef-iphone-emulator",
+  "version": "1.0.0",
+  "description": "An interactive iPhone-inspired desktop simulator for Windows.",
+  "main": "src/main.js",
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test",
+    "check": "node --check src/main.js && node --check src/preload.js && node --check src/core.js && node --check src/renderer.js",
+    "dist:win": "electron-builder --win nsis"
+  },
+  "devDependencies": {
+    "electron": "^36.3.1",
+    "electron-builder": "^26.0.12"
+  },
+  "build": {
+    "appId": "com.ef.iphoneemulator",
+    "productName": "EF iPhone Emulator",
+    "asar": true,
+    "files": ["src/**/*", "package.json"],
+    "win": {"target": [{"target": "nsis", "arch": ["x64"]}]},
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "EF iPhone Emulator"
+    }
+  }
+}
