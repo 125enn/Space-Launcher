@@ -90,16 +90,16 @@ function safeParseSettings(raw) {
   catch { return { ...DEFAULT_SETTINGS }; }
 }
 function parseAdbDevices(output) {
-  return String(output || '').split(/\\r?\\n/).slice(1).map(line => line.trim()).filter(Boolean).map(line => {
-    const [id, state = 'unknown'] = line.split(/\\s+/);
+  return String(output || '').split(/\r?\n/).slice(1).map(line => line.trim()).filter(Boolean).map(line => {
+    const [id, state = 'unknown'] = line.split(/\s+/);
     return { id, state, ready: state === 'device' };
   });
 }
 function parseInstalledPackages(output) {
-  return [...new Set(String(output || '').split(/\\r?\\n/).map(line => line.trim()).filter(line => line.startsWith('package:')).map(line => line.slice(8)).filter(name => /^[A-Za-z0-9_]+(?:\\.[A-Za-z0-9_]+)+$/.test(name)))].sort();
+  return [...new Set(String(output || '').split(/\r?\n/).map(line => line.trim()).filter(line => line.startsWith('package:')).map(line => line.slice(8)).filter(name => /^[A-Za-z0-9_]+(?:\.[A-Za-z0-9_]+)+$/.test(name)))].sort();
 }
 function buildLaunchArgs(packageName) {
-  if (!/^[A-Za-z0-9_]+(?:\\.[A-Za-z0-9_]+)+$/.test(String(packageName || ''))) throw new Error('Invalid package name');
+  if (!/^[A-Za-z0-9_]+(?:\.[A-Za-z0-9_]+)+$/.test(String(packageName || ''))) throw new Error('Invalid package name');
   return ['shell', 'monkey', '-p', packageName, '1'];
 }
 const api = { formatClock, calculate, getNextScreen, normalizeBrowserUrl, DEFAULT_SETTINGS, normalizeSettings, safeParseSettings, parseAdbDevices, parseInstalledPackages, buildLaunchArgs };
