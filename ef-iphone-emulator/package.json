@@ -1,7 +1,7 @@
 {
   "name": "ef-iphone-emulator",
-  "version": "1.1.1",
-  "description": "An iPhone-inspired Windows simulator with an isolated embedded web browser.",
+  "version": "2.0.0",
+  "description": "An iPhone-style Windows simulator with an integrated Android Emulator and ADB runtime bridge.",
   "main": "src/main.js",
   "scripts": {
     "start": "electron .",
