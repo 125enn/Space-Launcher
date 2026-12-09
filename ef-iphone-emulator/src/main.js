@@ -23,7 +23,7 @@ function ensureBrowser() {
   if (browserView) return browserView;
   const browserSession = session.fromPartition('persist:ef-browser');
   browserSession.on('will-download', (_event, item) => {
-    const safeName = path.basename(item.getFilename()).replace(/[<>:"/\\|?*]/g, '_');
+    const safeName = path.basename(item.getFilename()).replace(/[<>:"/\|?*]/g, '_');
     item.setSavePath(path.join(downloadDir(), safeName));
   });
   browserView = new WebContentsView({
@@ -118,7 +118,7 @@ async function resolveCommand(candidates) {
     } else {
       try {
         const { stdout } = await execFileAsync(process.platform === 'win32' ? 'where.exe' : 'which', [candidate], { windowsHide: true });
-        const found = stdout.split(/\\r?\\n/).map(value => value.trim()).find(Boolean);
+        const found = stdout.split(/\r?\n/).map(value => value.trim()).find(Boolean);
         if (found) return found;
       } catch {}
     }
@@ -133,14 +133,14 @@ async function runAdb(args) {
 ipcMain.handle('ef:android-status', async () => {
   try {
     const [version, devicesText] = await Promise.all([runAdb(['version']), runAdb(['devices'])]);
-    return { available: true, version: (version.match(/Android Debug Bridge version ([^\\r\\n]+)/) || [])[1] || 'installed', devices: parseAdbDevices(devicesText) };
+    return { available: true, version: (version.match(/Android Debug Bridge version ([^\r\n]+)/) || [])[1] || 'installed', devices: parseAdbDevices(devicesText) };
   } catch (error) { return { available: false, error: error.message, devices: [] }; }
 });
 ipcMain.handle('ef:android-avds', async () => {
   const emulator = await resolveCommand(androidSdkCandidates().emulator);
   if (!emulator) throw new Error('Android Emulator not found. Install an Android Virtual Device from Android Studio.');
   const { stdout } = await execFileAsync(emulator, ['-list-avds'], { windowsHide: true, timeout: 15000 });
-  return stdout.split(/\\r?\\n/).map(value => value.trim()).filter(Boolean);
+  return stdout.split(/\r?\n/).map(value => value.trim()).filter(Boolean);
 });
 ipcMain.handle('ef:android-start-avd', async (_event, name) => {
   if (typeof name !== 'string' || !/^[A-Za-z0-9_.-]{1,80}$/.test(name)) throw new Error('Invalid virtual device name.');
