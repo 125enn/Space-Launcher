@@ -28,11 +28,12 @@ function appMarkup(name) {
   if (name === 'camera') return '<h2>Camera</h2><div class="camera-preview" id="cameraPreview"><div>◉<br><br>Camera preview<br><small>Allow camera access to use your webcam</small></div></div><div class="camera-actions"><button id="enableCamera">Enable camera</button><button id="capturePhoto">Capture</button></div><p id="cameraStatus">Camera access is optional.</p>';
   if (name === 'safari') return '<h2>Safari</h2><div class="browser-bar"><button class="browser-nav" id="browserBack" aria-label="Back">‹</button><button class="browser-nav" id="browserForward" aria-label="Forward">›</button><button class="browser-nav" id="browserReload" aria-label="Reload">↻</button><input class="browser-input" id="browserAddress" value="https://www.google.com" aria-label="Website address" spellcheck="false"><button class="primary" id="openWebsite">Go</button></div><div class="browser-status" id="browserStatus">Secure in-app browser · Internet required</div><div class="browser-viewport" id="browserViewport"><div class="browser-placeholder">Loading EF Browser…</div></div>';
   if (name === 'music') return '<h2>Music</h2><label class="primary" for="musicPicker">＋ Choose audio file</label><input id="musicPicker" type="file" accept="audio/*" hidden><div class="music-art">♫</div><p id="musicTitle" style="text-align:center">No track selected</p><audio id="audioPlayer" controls style="width:100%"></audio><p id="musicStatus" style="text-align:center">Choose a music file stored on this PC.</p>';
+  if (name === 'android') return '<h2>Android Runtime</h2><p>Run a real Android virtual device through the Android SDK installed on this Windows PC.</p><div class="setting-group"><div class="setting-row"><div><b>Runtime status</b><small id="androidStatus">Checking Android SDK…</small></div><button class="primary" id="androidRefresh">Refresh</button></div><div class="setting-row"><div><b>Virtual device</b><small>Start an Android Studio AVD</small></div><select id="androidAvd" class="browser-input"><option>Loading…</option></select></div><div class="setting-row"><button class="primary" id="androidStart">Start emulator</button><button class="primary" id="androidInstall">Install APK</button></div></div><h3>Installed user apps</h3><div id="androidApps" class="setting-group"><div class="setting-row">Connect or start an Android device to list apps.</div></div><p id="androidMessage" role="status">Requires Android Studio, Android SDK Platform-Tools and an AVD. A connected Android phone with USB debugging also works.</p>';
   if (name === 'calculator') return '<h2>Calculator</h2><div class="calc-screen" id="calcScreen">0</div><div class="calc-grid">'+['AC','±','%','÷','7','8','9','×','4','5','6','−','1','2','3','+','0','.','='].map(v=>'<button class="'+(['÷','×','−','+','='].includes(v)?'operator':'')+'" data-calc="'+v+'">'+v+'</button>').join('')+'</div>';
   return '<h2>EF iPhone</h2><p>App is ready.</p>';
 }
 function openApp(name) {
-  const titles={settings:'Settings',phone:'Phone',messages:'Messages',photos:'Photos',camera:'Camera',safari:'Safari',music:'Music',calculator:'Calculator'};
+  const titles={settings:'Settings',phone:'Phone',messages:'Messages',photos:'Photos',camera:'Camera',safari:'Safari',music:'Music',calculator:'Calculator',android:'Android Runtime'};
   $('appTitle').textContent=titles[name]||'App'; $('appContent').innerHTML=appMarkup(name); showScreen('app');
   if (name==='camera') startCamera();
   bindAppEvents(name);
@@ -76,7 +77,30 @@ async function startCamera(){
   });
   $('capturePhoto').addEventListener('click',()=>{const video=$('cameraPreview').querySelector('video');if(!activeStream||!video||!video.videoWidth){$('cameraStatus').textContent='Enable the camera and wait for the preview first.';return;}const canvas=document.createElement('canvas');canvas.width=video.videoWidth;canvas.height=video.videoHeight;canvas.getContext('2d').drawImage(video,0,0);const link=document.createElement('a');link.href=canvas.toDataURL('image/png');link.download='EF-Camera-'+new Date().toISOString().replace(/[:.]/g,'-')+'.png';link.click();$('cameraStatus').textContent='Photo saved to your Downloads folder.';});
 }
-function bindAppEvents(name){
+
+async function bindAndroidRuntime(){
+  const status=$('androidStatus'), avd=$('androidAvd'), apps=$('androidApps'), message=$('androidMessage');
+  const say=value=>{message.textContent=value;};
+  async function refresh(){
+    status.textContent='Checking Android SDK…';
+    try{
+      const result=await window.efDevice.android.status();
+      if(!result.available){status.textContent=result.error;say('Install Android Studio and Android SDK Platform-Tools, then reopen EF.');return;}
+      const ready=result.devices.filter(item=>item.ready);
+      status.textContent=result.version+' · '+(ready.length?ready.length+' device(s) ready':'No running devices');
+      const names=await window.efDevice.android.avds();
+      avd.innerHTML=names.length?names.map(name=>'<option value="'+name.replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]))+'">'+name+'</option>').join(''):'<option value="">No AVDs found</option>';
+      const installed=await window.efDevice.android.apps();
+      apps.innerHTML=installed.packages.length?installed.packages.map(pkg=>'<div class="setting-row"><span>'+pkg+'</span><button class="primary" data-android-launch="'+pkg+'">Open</button></div>').join(''):'<div class="setting-row">No third-party apps found on the connected device.</div>';
+      apps.querySelectorAll('[data-android-launch]').forEach(button=>button.addEventListener('click',async()=>{try{const result=await window.efDevice.android.launchApp(button.dataset.androidLaunch);say(result.launched?'App launch command sent.':result.output);}catch(error){say(error.message);}}));
+    }catch(error){status.textContent='Android tools unavailable';say(error.message);}
+  }
+  $('androidRefresh').addEventListener('click',refresh);
+  $('androidStart').addEventListener('click',async()=>{try{if(!avd.value)throw new Error('Create an Android Virtual Device in Android Studio first.');await window.efDevice.android.startAvd(avd.value);say('Starting '+avd.value+'. It may take a minute to boot. Press Refresh when the Android home screen appears.');}catch(error){say(error.message);}});
+  $('androidInstall').addEventListener('click',async()=>{try{const result=await window.efDevice.android.installApk();say(result.canceled?'Installation cancelled.':result.installed?'APK installed successfully.':result.output);await refresh();}catch(error){say(error.message);}});
+  await refresh();
+}
+\nfunction bindAppEvents(name){
   $('appContent').querySelectorAll('[data-setting]').forEach(button=>button.addEventListener('click',()=>{const key=button.dataset.setting;deviceSettings[key]=!deviceSettings[key];saveSettings();syncSettingsUI();}));
   if(name==='messages')$('sendMessage').addEventListener('click',()=>{const input=$('messageText');if(!input.value.trim())return;const bubble=document.createElement('div');bubble.className='message-bubble';bubble.textContent=input.value;$('appContent').insertBefore(bubble,$('appContent').querySelector('.message-input'));input.value='';});
   if(name==='phone'){
