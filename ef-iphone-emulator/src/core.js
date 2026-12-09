@@ -3,11 +3,48 @@ function formatClock(date = new Date()) {
   return hours + ':' + String(date.getMinutes()).padStart(2, '0');
 }
 function calculate(input) {
-  const expression = String(input).replace(/×/g, '*').replace(/÷/g, '/').replace(/−/g, '-');
-  if (!/^[0-9+*/().%\s-]+$/.test(expression) || !expression.trim()) return 'Error';
+  const source = String(input).replace(/[×]/g, '*').replace(/[÷]/g, '/').replace(/[−]/g, '-').replace(/\s+/g, '');
+  const tokens = source.match(/(?:\d+\.?\d*|\.\d+|[()+\-*/%])/g) || [];
+  if (!source || tokens.join('') !== source) return 'Error';
+  let position = 0;
+  function expression() {
+    let value = term();
+    while (tokens[position] === '+' || tokens[position] === '-') {
+      const operator = tokens[position++];
+      const right = term();
+      value = operator === '+' ? value + right : value - right;
+    }
+    return value;
+  }
+  function term() {
+    let value = factor();
+    while (['*', '/', '%'].includes(tokens[position])) {
+      const operator = tokens[position++];
+      const right = factor();
+      if ((operator === '/' || operator === '%') && right === 0) throw new Error('Division by zero');
+      value = operator === '*' ? value * right : operator === '/' ? value / right : value % right;
+    }
+    return value;
+  }
+  function factor() {
+    if (tokens[position] === '+' || tokens[position] === '-') {
+      const sign = tokens[position++] === '-' ? -1 : 1;
+      return sign * factor();
+    }
+    if (tokens[position] === '(') {
+      position++;
+      const value = expression();
+      if (tokens[position++] !== ')') throw new Error('Missing parenthesis');
+      return value;
+    }
+    const token = tokens[position++];
+    if (!token || !/^(?:\d+\.?\d*|\.\d+)$/.test(token)) throw new Error('Expected number');
+    return Number(token);
+  }
   try {
-    const value = Function('"use strict"; return (' + expression + ')')();
-    return Number.isFinite(value) ? String(Number(value.toFixed(8))) : 'Error';
+    const result = expression();
+    if (position !== tokens.length || !Number.isFinite(result)) return 'Error';
+    return String(Number(result.toFixed(8)));
   } catch { return 'Error'; }
 }
 function getNextScreen(current, action) {
