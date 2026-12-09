@@ -1,7 +1,7 @@
 {
   "name": "ef-iphone-emulator",
-  "version": "1.0.0",
-  "description": "An interactive iPhone-inspired desktop simulator for Windows.",
+  "version": "1.1.0",
+  "description": "An iPhone-inspired Windows simulator with an isolated embedded web browser.",
   "main": "src/main.js",
   "scripts": {
     "start": "electron .",
@@ -17,8 +17,20 @@
     "appId": "com.ef.iphoneemulator",
     "productName": "EF iPhone Emulator",
     "asar": true,
-    "files": ["src/**/*", "package.json"],
-    "win": {"target": [{"target": "nsis", "arch": ["x64"]}]},
+    "files": [
+      "src/**/*",
+      "package.json"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
+    },
     "nsis": {
       "oneClick": false,
       "perMachine": false,
