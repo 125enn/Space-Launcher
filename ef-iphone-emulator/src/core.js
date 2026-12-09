@@ -4,7 +4,7 @@ function formatClock(date = new Date()) {
 }
 function calculate(input) {
   const expression = String(input).replace(/×/g, '*').replace(/÷/g, '/').replace(/−/g, '-');
-  if (!/^[0-9+*/().%\\s-]+$/.test(expression) || !expression.trim()) return 'Error';
+  if (!/^[0-9+*/().%\s-]+$/.test(expression) || !expression.trim()) return 'Error';
   try {
     const value = Function('"use strict"; return (' + expression + ')')();
     return Number.isFinite(value) ? String(Number(value.toFixed(8))) : 'Error';
@@ -16,4 +16,6 @@ function getNextScreen(current, action) {
   if (action === 'control-center') return current === 'control-center' ? 'home' : 'control-center';
   return action || current || 'home';
 }
-if (typeof module !== 'undefined') module.exports = { formatClock, calculate, getNextScreen };
+const api = { formatClock, calculate, getNextScreen };
+if (typeof module !== 'undefined') module.exports = api;
+if (typeof globalThis !== 'undefined') globalThis.EFCore = api;
