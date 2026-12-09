@@ -34,3 +34,6 @@ A genuine iOS Simulator requires Apple's Xcode runtime on macOS. To deliver real
 ## Browser data and privacy
 
 Browser cookies and website storage use an isolated persistent Electron session named `persist:ef-browser`. Downloads are saved under the app's user-data directory. Websites you visit still receive your network address and any information you submit to them, just as in a normal browser.
+
+
+Release note: EF 1.1.1 includes persistent local simulator preferences, local photo import, webcam PNG capture, and local audio playback.
