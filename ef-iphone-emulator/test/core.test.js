@@ -45,7 +45,7 @@ test('clamps persisted slider settings to valid percentages', () => {
 
 test('parses Android Debug Bridge device output without treating offline devices as ready', () => {
   const { parseAdbDevices } = require('../src/core');
-  assert.deepEqual(parseAdbDevices('List of devices attached\\nemulator-5554\\tdevice\\nZX1G22B offline\\n'), [
+  assert.deepEqual(parseAdbDevices('List of devices attached\nemulator-5554\tdevice\nZX1G22B offline\n'), [
     { id: 'emulator-5554', state: 'device', ready: true },
     { id: 'ZX1G22B', state: 'offline', ready: false }
   ]);
@@ -53,7 +53,7 @@ test('parses Android Debug Bridge device output without treating offline devices
 
 test('parses installed Android package names and ignores adb headers', () => {
   const { parseInstalledPackages } = require('../src/core');
-  assert.deepEqual(parseInstalledPackages('package:com.android.settings\\npackage:com.example.demo\\n'), [
+  assert.deepEqual(parseInstalledPackages('package:com.android.settings\npackage:com.example.demo\n'), [
     'com.android.settings', 'com.example.demo'
   ]);
 });
