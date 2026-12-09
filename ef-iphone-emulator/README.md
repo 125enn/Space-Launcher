@@ -1,11 +1,11 @@
 # EF iPhone Emulator
 
-EF iPhone Emulator is a Windows desktop iPhone-style simulator. Version 1.1 adds a real embedded Chromium browser surface inside the simulated phone display. Websites, searches, links, and browser navigation remain inside the EF window; they do not launch Windows Chrome or Edge.
+EF iPhone Emulator is a Windows desktop iPhone-style simulator. Version 1.1.1 adds a real embedded Chromium browser surface inside the simulated phone display. Websites, searches, links, and browser navigation remain inside the EF window; they do not launch Windows Chrome or Edge.
 
 ## Included in 1.1
 
 - iPhone-inspired lock screen, Home Screen, Dynamic Island, and Control Centre.
-- Settings, Phone keypad, Messages demo, Photos demo, Camera preview, Music demo, and Calculator.
+- Settings with locally persisted simulator preferences; Phone keypad and Messages demo; importable local Photos; webcam capture to PNG; local audio-file playback; and Calculator.
 - **Embedded Safari-style browser:** actual web pages render in a sandboxed Electron WebContentsView positioned inside the phone screen.
 - Address-bar search (Google), HTTPS-first bare-domain navigation, back, forward, reload, and in-app handling of new-window links.
 - Browser downloads are saved in EF's application data folder under `EF Downloads`.
@@ -23,11 +23,11 @@ npm run check
 npm run dist:win
 ```
 
-The installer is written to `dist/EF iPhone Emulator Setup 1.1.0.exe`.
+The installer is written to `dist/EF iPhone Emulator Setup 1.1.1.exe`.
 
 ## Important platform boundary
 
-EF 1.1 is still a desktop simulator, **not Apple's iOS operating system or a bootable iOS virtual machine**. The browser is real and runs inside EF, but the other built-in apps remain demonstrations. It cannot currently install or run genuine iOS IPA apps.
+EF 1.1 is still a desktop simulator, **not Apple's iOS operating system or a bootable iOS virtual machine**. The browser is real and runs inside EF, but Phone and Messages remain demonstrations. Photos, camera capture, local music playback, calculator, and saved simulator preferences work within the limits of a desktop app. It cannot currently install or run genuine iOS IPA apps.
 
 A genuine iOS Simulator requires Apple's Xcode runtime on macOS. To deliver real iOS boot and app execution from this Windows client, a separately provisioned Mac host (local or cloud) is still required. That host must provide a licensed, compatible iOS Simulator runtime and a secure remote-control/streaming service. No Mac host credentials or service endpoint have been supplied, so this release does not claim that real iOS boot or IPA installation is available.
 
