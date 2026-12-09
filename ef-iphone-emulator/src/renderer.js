@@ -36,7 +36,8 @@ function openApp(name) {
   const titles={settings:'Settings',phone:'Phone',messages:'Messages',photos:'Photos',camera:'Camera',safari:'Safari',music:'Music',calculator:'Calculator',android:'Android Runtime'};
   $('appTitle').textContent=titles[name]||'App'; $('appContent').innerHTML=appMarkup(name); showScreen('app');
   if (name==='camera') startCamera();
-  bindAppEvents(name);\n  if(name==='android') bindAndroidRuntime();
+  bindAppEvents(name);
+  if(name==='android') bindAndroidRuntime();
   if (name === 'safari') startEmbeddedBrowser();
 }
 
