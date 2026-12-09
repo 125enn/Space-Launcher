@@ -41,3 +41,25 @@ test('clamps persisted slider settings to valid percentages', () => {
   assert.equal(settings.brightness, 100);
   assert.equal(settings.volume, 0);
 });
+
+
+test('parses Android Debug Bridge device output without treating offline devices as ready', () => {
+  const { parseAdbDevices } = require('../src/core');
+  assert.deepEqual(parseAdbDevices('List of devices attached\\nemulator-5554\\tdevice\\nZX1G22B offline\\n'), [
+    { id: 'emulator-5554', state: 'device', ready: true },
+    { id: 'ZX1G22B', state: 'offline', ready: false }
+  ]);
+});
+
+test('parses installed Android package names and ignores adb headers', () => {
+  const { parseInstalledPackages } = require('../src/core');
+  assert.deepEqual(parseInstalledPackages('package:com.android.settings\\npackage:com.example.demo\\n'), [
+    'com.android.settings', 'com.example.demo'
+  ]);
+});
+
+test('builds safe Android launch arguments from a validated package id', () => {
+  const { buildLaunchArgs } = require('../src/core');
+  assert.deepEqual(buildLaunchArgs('com.example.demo'), ['shell', 'monkey', '-p', 'com.example.demo', '1']);
+  assert.throws(() => buildLaunchArgs('com.example;rm -rf /'), /Invalid package/);
+});
