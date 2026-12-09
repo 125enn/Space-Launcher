@@ -1,0 +1,44 @@
+name: Build EF iOS APKs
+
+on:
+  push:
+    branches: [ef-ios-import]
+    paths:
+      - 'EF-iOS/**'
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: EF-iOS
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: gradle
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+        with:
+          packages: 'platform-tools,platforms;android-35,build-tools;35.0.0'
+      - name: Make Gradle wrapper executable
+        run: chmod +x ./gradlew
+      - name: Run camera unit tests
+        run: ./gradlew :camera26:testDebugUnitTest --stacktrace
+      - name: Build launcher and camera APKs
+        run: ./gradlew :launcher:assembleDebug :camera26:assembleDebug --stacktrace
+      - name: Upload EF iOS launcher APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: EF-iOS-Launcher-APK
+          path: EF-iOS/launcher/build/outputs/apk/debug/*.apk
+      - name: Upload EF iOS camera APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: EF-iOS-Camera-APK
+          path: EF-iOS/camera26/build/outputs/apk/debug/*.apk
