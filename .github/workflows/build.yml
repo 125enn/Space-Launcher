@@ -44,3 +44,22 @@ jobs:
         with:
           name: SpaceLauncher-Android-APK
           path: android/app/build/outputs/apk/debug/*.apk
+
+  ef-iphone-emulator:
+    runs-on: windows-latest
+    defaults:
+      run:
+        working-directory: ef-iphone-emulator
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install
+      - run: npm test
+      - run: npm run check
+      - run: npm run dist:win
+      - uses: actions/upload-artifact@v4
+        with:
+          name: EF-iPhone-Emulator-2.0-Windows-Installer
+          path: ef-iphone-emulator/dist/*.exe
