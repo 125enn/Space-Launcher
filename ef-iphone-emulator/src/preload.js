@@ -1,6 +1,6 @@
 const { contextBridge, ipcRenderer } = require('electron');
 contextBridge.exposeInMainWorld('efDevice', {
-  platform: process.platform, version: '1.1.1', product: 'EF iPhone Emulator',
+  platform: process.platform, version: '2.0.0', product: 'EF iPhone Emulator',
   android: {
     status: () => ipcRenderer.invoke('ef:android-status'),
     avds: () => ipcRenderer.invoke('ef:android-avds'),
