@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: https:; style-src 'self' 'unsafe-inline'; script-src 'self'; media-src 'self' blob:;">
+  <title>EF iPhone Emulator</title><link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main class="workspace">
+    <header class="topbar"><div class="brand"><span class="brand-mark">EF</span><div><b>EF iPhone Emulator</b><small>iPhone experience · Windows edition</small></div></div>
+      <div class="top-actions"><span class="connection"><i></i> Device online</span><button id="restartBtn" class="quiet">↻ Restart</button></div>
+    </header>
+    <section class="stage">
+      <aside class="side-panel"><div class="eyebrow">DEVICE</div><h2>iPhone 17 Pro</h2><p>Midnight Titanium · Simulator</p>
+        <div class="spec-card"><span>DISPLAY</span><b>6.3-inch</b><small>Super Retina style · 120 Hz</small></div>
+        <div class="spec-card"><span>SOFTWARE</span><b>EF OS 1.0</b><small>iOS-inspired interface</small></div>
+        <div class="eyebrow controls-title">QUICK CONTROLS</div>
+        <button class="side-control" data-action="home">⌂ <span>Home Screen</span><kbd>H</kbd></button>
+        <button class="side-control" data-action="lock">▣ <span>Lock Screen</span><kbd>L</kbd></button>
+        <button class="side-control" data-action="control-center">☷ <span>Control Centre</span><kbd>C</kbd></button>
+        <button class="side-control" data-action="settings">⚙ <span>Settings</span></button>
+        <div class="side-note">This is a desktop simulator. It does not boot or contain Apple's iOS.</div>
+      </aside>
+      <div class="phone-area">
+        <div class="device-frame"><div class="side-button left-one"></div><div class="side-button left-two"></div><div class="side-button right-one"></div>
+          <div class="screen" id="screen">
+            <div class="wallpaper"></div>
+            <div class="statusbar"><span id="statusTime">9:41</span><span class="status-right">●●● <span>◖</span> ▰</span></div>
+            <button class="dynamic-island" id="island" aria-label="Dynamic Island"><span class="island-camera"></span><span class="island-live">●</span></button>
+            <section class="lock-view" id="lockView">
+              <div class="lock-date" id="lockDate">Tuesday, December 9</div><div class="lock-clock" id="lockClock">9:41</div>
+              <div class="lock-weather">☀️ <b>24°</b><span>Clear skies</span></div>
+              <div class="notification"><div class="notif-icon">✉</div><div><b>Messages</b><small>You’re all set. Welcome to EF iPhone.</small></div><time>now</time></div>
+              <div class="lock-bottom"><button data-action="camera">◉</button><span>Swipe up to unlock</span><button data-action="control-center">☼</button></div>
+            </section>
+            <section class="home-view hidden" id="homeView">
+              <div class="greeting"><div><small>WEDNESDAY, DECEMBER 9</small><b>Good afternoon</b></div><span>☀ 24°</span></div>
+              <div class="widget-row"><div class="widget calendar"><small>WEDNESDAY</small><strong>9</strong><span>No events today</span></div><div class="widget battery"><span class="battery-icon">▰</span><strong>100%</strong><small>Battery</small><div class="battery-bar"><i></i></div></div></div>
+              <div class="app-grid">
+                <button class="app-icon" data-app="messages"><span class="icon green">●</span><small>Messages</small></button>
+                <button class="app-icon" data-app="phone"><span class="icon green">☎</span><small>Phone</small></button>
+                <button class="app-icon" data-app="photos"><span class="icon photos-icon">✿</span><small>Photos</small></button>
+                <button class="app-icon" data-app="camera"><span class="icon camera-icon">◉</span><small>Camera</small></button>
+                <button class="app-icon" data-app="settings"><span class="icon gray">⚙</span><small>Settings</small></button>
+                <button class="app-icon" data-app="safari"><span class="icon safari-icon">◉</span><small>Safari</small></button>
+                <button class="app-icon" data-app="music"><span class="icon music-icon">♫</span><small>Music</small></button>
+                <button class="app-icon" data-app="calculator"><span class="icon calc-icon">＋</span><small>Calculator</small></button>
+              </div>
+              <div class="dock"><button class="app-icon" data-app="phone"><span class="icon green">☎</span></button><button class="app-icon" data-app="safari"><span class="icon safari-icon">◉</span></button><button class="app-icon" data-app="messages"><span class="icon green">●</span></button><button class="app-icon" data-app="music"><span class="icon music-icon">♫</span></button></div>
+            </section>
+            <section class="app-view hidden" id="appView"><div class="app-header"><button id="backHome">‹</button><b id="appTitle">Settings</b><span></span></div><div id="appContent" class="app-content"></div></section>
+            <section class="control-view hidden" id="controlView"><div class="cc-grid">
+              <div class="cc-connect"><button class="cc-tile active">◉<small>Airplane Mode</small></button><button class="cc-tile active">⌁<small>Wi-Fi</small></button><button class="cc-tile active">ᛒ<small>Bluetooth</small></button><button class="cc-tile">◉<small>Mobile Data</small></button></div>
+              <div class="cc-media"><small>NOT PLAYING</small><b>Music</b><span>Choose something to play</span><div>◀　▶　▶</div></div>
+              <div class="cc-slider"><span>☼</span><input type="range" min="0" max="100" value="75" aria-label="Brightness"></div><div class="cc-slider"><span>◖</span><input type="range" min="0" max="100" value="55" aria-label="Volume"></div>
+              <button class="cc-small">◐<small>Focus</small></button><button class="cc-small">▣<small>Screen Mirroring</small></button>
+            </div><button class="cc-done" id="ccDone">Done</button></section>
+            <div class="home-indicator" id="homeIndicator"></div>
+          </div>
+        </div>
+        <div class="device-caption">DRAG / CLICK TO EXPLORE <span>•</span> 1290 × 2796 SIMULATED DISPLAY</div>
+      </div>
+    </section>
+    <footer>EF iPhone Emulator <span>•</span> Interactive interface simulator <span>•</span> Version 1.0.0</footer>
+  </main>
+  <script src="core.js"></script><script src="renderer.js"></script>
+</body></html>
