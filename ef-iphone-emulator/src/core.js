@@ -53,6 +53,22 @@ function getNextScreen(current, action) {
   if (action === 'control-center') return current === 'control-center' ? 'home' : 'control-center';
   return action || current || 'home';
 }
-const api = { formatClock, calculate, getNextScreen };
+function normalizeBrowserUrl(input) {
+  const value = String(input || '').trim();
+  if (!value) return null;
+  if (/^[a-z][a-z0-9+.-]*:/i.test(value) && !/^https?:\/\//i.test(value)) return null;
+  if (/^https?:\/\//i.test(value)) {
+    try {
+      const url = new URL(value);
+      if (!['http:', 'https:'].includes(url.protocol) || !url.hostname) return null;
+      return url.href;
+    } catch { return null; }
+  }
+  if (/^(localhost|(?:[\w-]+\.)+[a-z]{2,})(?::\d+)?(?:[/?#].*)?$/i.test(value)) {
+    try { return new URL('https://' + value).href; } catch { return null; }
+  }
+  return 'https://www.google.com/search?q=' + encodeURIComponent(value);
+}
+const api = { formatClock, calculate, getNextScreen, normalizeBrowserUrl };
 if (typeof module !== 'undefined') module.exports = api;
 if (typeof globalThis !== 'undefined') globalThis.EFCore = api;
