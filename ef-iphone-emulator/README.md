@@ -36,7 +36,7 @@ Installer: `dist/EF iPhone Emulator Setup 2.0.0.exe`.
 6. Select an AVD and press **Start emulator**. Wait for Android to finish booting, then press **Refresh** again.
 7. Press **Install APK** to install an APK you own, or choose **Open** beside an installed app.
 
-A physical Android phone can also be used: enable Developer Options and USB debugging, connect it by USB, approve the debugging prompt on the phone, then press Refresh. If more than one device is connected, the current dashboard uses the first ADB device reported as ready.
+Only install APK files from developers and sources you trust. APK installation grants the app the permissions requested by its manifest.\n\nA physical Android phone can also be used: enable Developer Options and USB debugging, connect it by USB, approve the debugging prompt on the phone, then press Refresh. If more than one device is connected, the current dashboard uses the first ADB device reported as ready.
 
 ## Important platform boundaries
 
