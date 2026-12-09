@@ -69,6 +69,26 @@ function normalizeBrowserUrl(input) {
   }
   return 'https://www.google.com/search?q=' + encodeURIComponent(value);
 }
-const api = { formatClock, calculate, getNextScreen, normalizeBrowserUrl };
+const DEFAULT_SETTINGS = Object.freeze({
+  airplaneMode: false, wifi: true, bluetooth: true, mobileData: false,
+  brightness: 75, volume: 55, darkMode: false
+});
+function normalizeSettings(value) {
+  const input = value && typeof value === 'object' && !Array.isArray(value) ? value : {};
+  const result = { ...DEFAULT_SETTINGS };
+  for (const key of ['airplaneMode', 'wifi', 'bluetooth', 'mobileData', 'darkMode']) {
+    if (typeof input[key] === 'boolean') result[key] = input[key];
+  }
+  for (const key of ['brightness', 'volume']) {
+    if (Number.isFinite(input[key])) result[key] = Math.max(0, Math.min(100, Math.round(input[key])));
+  }
+  return result;
+}
+function safeParseSettings(raw) {
+  if (typeof raw !== 'string' || !raw.trim()) return { ...DEFAULT_SETTINGS };
+  try { return normalizeSettings(JSON.parse(raw)); }
+  catch { return { ...DEFAULT_SETTINGS }; }
+}
+const api = { formatClock, calculate, getNextScreen, normalizeBrowserUrl, DEFAULT_SETTINGS, normalizeSettings, safeParseSettings };
 if (typeof module !== 'undefined') module.exports = api;
 if (typeof globalThis !== 'undefined') globalThis.EFCore = api;
