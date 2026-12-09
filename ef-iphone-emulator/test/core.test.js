@@ -21,3 +21,23 @@ test('screen navigation returns a home screen for the home action', () => {
   assert.equal(getNextScreen('settings', 'home'), 'home');
   assert.equal(getNextScreen('home', 'lock'), 'lock');
 });
+
+
+test('normalizes saved settings and falls back safely for corrupt values', () => {
+  const { normalizeSettings } = require('../src/core');
+  assert.deepEqual(normalizeSettings({ wifi: false, brightness: 45, unknown: true }), {
+    airplaneMode: false, wifi: false, bluetooth: true, mobileData: false,
+    brightness: 45, volume: 55, darkMode: false
+  });
+  assert.deepEqual(normalizeSettings(null), {
+    airplaneMode: false, wifi: true, bluetooth: true, mobileData: false,
+    brightness: 75, volume: 55, darkMode: false
+  });
+});
+
+test('clamps persisted slider settings to valid percentages', () => {
+  const { normalizeSettings } = require('../src/core');
+  const settings = normalizeSettings({ brightness: 140, volume: -10 });
+  assert.equal(settings.brightness, 100);
+  assert.equal(settings.volume, 0);
+});
