@@ -1,19 +1,20 @@
-# EF iPhone Emulator
+# EF iPhone Emulator 2.0
 
-EF iPhone Emulator is a Windows desktop iPhone-style simulator. Version 1.1.1 adds a real embedded Chromium browser surface inside the simulated phone display. Websites, searches, links, and browser navigation remain inside the EF window; they do not launch Windows Chrome or Edge.
+EF iPhone Emulator 2.0 combines the iPhone-inspired desktop shell with an optional **real Android runtime bridge**. The Windows interface remains a simulator; Android apps run inside Google's Android Emulator or on a connected Android device through Android Debug Bridge (ADB).
 
-## Included in 1.1
+## Included
 
-- iPhone-inspired lock screen, Home Screen, Dynamic Island, and Control Centre.
-- Settings with locally persisted simulator preferences; Phone keypad and Messages demo; importable local Photos; webcam capture to PNG; local audio-file playback; and Calculator.
-- **Embedded Safari-style browser:** actual web pages render in a sandboxed Electron WebContentsView positioned inside the phone screen.
-- Address-bar search (Google), HTTPS-first bare-domain navigation, back, forward, reload, and in-app handling of new-window links.
-- Browser downloads are saved in EF's application data folder under `EF Downloads`.
-- Browser navigation is restricted to HTTP and HTTPS; local files and script URLs are rejected.
+- iPhone-style lock screen, Home Screen, Dynamic Island and Control Centre.
+- Settings with locally persisted simulator preferences.
+- Embedded Chromium browser, isolated persistent browser profile, in-app navigation and downloads.
+- Local Photos import, webcam capture to PNG, local audio playback and Calculator.
+- Phone keypad and Messages demo (not connected to carrier telephony or SMS).
+- **Android Runtime dashboard:** detects Android SDK Platform-Tools, lists connected devices, lists available Android Virtual Devices (AVDs), starts a selected AVD, installs user-selected APK files, lists installed third-party packages and launches selected apps on the connected Android runtime.
+- ADB calls are executed in the Electron main process. Renderer access is limited to specific IPC operations; package names and AVD identifiers are validated before use.
 
-## Build on Windows
+## Windows build
 
-Requirements: Node.js 22+ and an internet connection.
+Requirements: Node.js 22+ and internet access for npm dependencies.
 
 ```powershell
 cd ef-iphone-emulator
@@ -23,17 +24,28 @@ npm run check
 npm run dist:win
 ```
 
-The installer is written to `dist/EF iPhone Emulator Setup 1.1.1.exe`.
+Installer: `dist/EF iPhone Emulator Setup 2.0.0.exe`.
 
-## Important platform boundary
+## Enable Android Runtime
 
-EF 1.1 is still a desktop simulator, **not Apple's iOS operating system or a bootable iOS virtual machine**. The browser is real and runs inside EF, but Phone and Messages remain demonstrations. Photos, camera capture, local music playback, calculator, and saved simulator preferences work within the limits of a desktop app. It cannot currently install or run genuine iOS IPA apps.
+1. Install Android Studio on Windows.
+2. In Android Studio, install **Android SDK Platform-Tools** and **Android Emulator** from SDK Manager.
+3. Create an Android Virtual Device in Device Manager and download its system image.
+4. Ensure `ANDROID_SDK_ROOT` or `ANDROID_HOME` points to your Android SDK folder. The default Windows SDK location is `%LOCALAPPDATA%\Android\Sdk`.
+5. Start EF iPhone Emulator, open **Android VM**, and press **Refresh**.
+6. Select an AVD and press **Start emulator**. Wait for Android to finish booting, then press **Refresh** again.
+7. Press **Install APK** to install an APK you own, or choose **Open** beside an installed app.
 
-A genuine iOS Simulator requires Apple's Xcode runtime on macOS. To deliver real iOS boot and app execution from this Windows client, a separately provisioned Mac host (local or cloud) is still required. That host must provide a licensed, compatible iOS Simulator runtime and a secure remote-control/streaming service. No Mac host credentials or service endpoint have been supplied, so this release does not claim that real iOS boot or IPA installation is available.
+A physical Android phone can also be used: enable Developer Options and USB debugging, connect it by USB, approve the debugging prompt on the phone, then press Refresh. If more than one device is connected, the current dashboard uses the first ADB device reported as ready.
+
+## Important platform boundaries
+
+- The iPhone-style shell is not Apple's iOS operating system.
+- Android APK installation and execution are real, but they happen in an external Android Emulator/connected Android device managed by ADB. EF does not contain an Android system image or bundle the Android SDK.
+- This Windows build **does not boot iOS firmware and cannot run genuine iOS IPA apps**. A real Apple iOS Simulator requires Apple's Xcode runtime on macOS. A remote Mac/Xcode host and a compatible secure streaming/control service would need to be provisioned separately; no such host is bundled or configured.
+- Phone calls, SMS/iMessage, Wi-Fi/Bluetooth toggles and mobile data remain interface simulations. They do not control carrier services or Windows hardware radios.
+- Camera capture saves a PNG to the PC; imported Photos and local music remain subject to the app's local browser/runtime storage lifecycle.
 
 ## Browser data and privacy
 
-Browser cookies and website storage use an isolated persistent Electron session named `persist:ef-browser`. Downloads are saved under the app's user-data directory. Websites you visit still receive your network address and any information you submit to them, just as in a normal browser.
-
-
-Release note: EF 1.1.1 includes persistent local simulator preferences, local photo import, webcam PNG capture, and local audio playback.
+Browser cookies and website storage use an isolated persistent Electron session named `persist:ef-browser`. Browser downloads are saved in EF's application data folder under `EF Downloads`. Websites you visit receive your network address and information you submit to them, as with a normal browser.
