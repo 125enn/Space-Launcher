@@ -1,7 +1,7 @@
 name: Build EF iPhone Emulator
 on:
   push:
-    branches: [ef-iphone-emulator]
+    branches: [ef-iphone-emulator, fix/ef-iphone-emulator-core]
     paths:
       - 'ef-iphone-emulator/**'
       - '.github/workflows/build-ef-iphone-emulator.yml'
