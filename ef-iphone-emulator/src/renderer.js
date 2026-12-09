@@ -101,7 +101,8 @@ async function bindAndroidRuntime(){
   $('androidInstall').addEventListener('click',async()=>{try{const result=await window.efDevice.android.installApk();say(result.canceled?'Installation cancelled.':result.installed?'APK installed successfully.':result.output);await refresh();}catch(error){say(error.message);}});
   await refresh();
 }
-\nfunction bindAppEvents(name){
+
+function bindAppEvents(name){
   $('appContent').querySelectorAll('[data-setting]').forEach(button=>button.addEventListener('click',()=>{const key=button.dataset.setting;deviceSettings[key]=!deviceSettings[key];saveSettings();syncSettingsUI();}));
   if(name==='messages')$('sendMessage').addEventListener('click',()=>{const input=$('messageText');if(!input.value.trim())return;const bubble=document.createElement('div');bubble.className='message-bubble';bubble.textContent=input.value;$('appContent').insertBefore(bubble,$('appContent').querySelector('.message-input'));input.value='';});
   if(name==='phone'){
