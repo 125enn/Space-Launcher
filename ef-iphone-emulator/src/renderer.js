@@ -1,6 +1,6 @@
 const $ = id => document.getElementById(id);
 const screens = { lock:$('lockView'), home:$('homeView'), app:$('appView'), 'control-center':$('controlView') };
-let current = 'lock', activeStream = null, dialValue = '';
+let current = 'lock', activeStream = null, dialValue = '';\nlet browserBoundsTimer = null;
 function updateClock() {
   const now = new Date(), time = EFCore.formatClock(now);
   $('statusTime').textContent = time; $('lockClock').textContent = time;
@@ -10,7 +10,7 @@ function showScreen(name) {
   if (!screens[name]) name = 'home';
   Object.entries(screens).forEach(([key,node]) => node.classList.toggle('hidden',key !== name));
   current = name; $('homeIndicator').style.display = name === 'control-center' ? 'none' : 'block';
-  if (name !== 'app') stopCamera();
+  if (name !== 'app') stopCamera();\n  if (name !== 'app' || $('appTitle').textContent !== 'Safari') window.efDevice?.browser.hide();
 }
 function appMarkup(name) {
   if (name === 'settings') return '<div class="contact-card"><div class="avatar">E</div><div><b>EF iPhone</b><small>EF OS 1.0 · Simulator</small></div></div><h2>Settings</h2><div class="setting-group"><div class="setting-row"><div>Airplane Mode<small>Disconnect wireless radios</small></div><button class="toggle"></button></div><div class="setting-row"><div>Wi-Fi<small>Connected to EF-WiFi</small></div><button class="toggle on"></button></div><div class="setting-row"><div>Bluetooth<small>Discoverable</small></div><button class="toggle on"></button></div><div class="setting-row"><div>Mobile Data<small>Cellular data simulation</small></div><button class="toggle"></button></div></div><div class="setting-group"><div class="setting-row">Display & Brightness</div><div class="setting-row">Sounds & Haptics</div><div class="setting-row">Wallpaper</div><div class="setting-row">About · Version 1.0.0</div></div>';
@@ -18,7 +18,7 @@ function appMarkup(name) {
   if (name === 'phone') return '<h2>Keypad</h2><div class="dial-display" id="dialDisplay">'+(dialValue || ' ')+'</div><div class="dial-grid">'+['1','2','3','4','5','6','7','8','9','*','0','#'].map(n=>'<button data-digit="'+n+'">'+n+'</button>').join('')+'</div><button class="call-button" id="callButton">☎</button><p id="callStatus" style="text-align:center"></p>';
   if (name === 'photos') return '<h2>Library</h2><p>Your moments, beautifully organised.</p><div class="photo-grid">'+Array.from({length:18},(_,i)=>'<div class="photo-tile" title="Sample photo '+(i+1)+'"></div>').join('')+'</div>';
   if (name === 'camera') return '<h2>Camera</h2><div class="camera-preview" id="cameraPreview"><div>◉<br><br>Camera preview<br><small>Allow camera access to use your webcam</small></div></div><div class="camera-actions"><button id="enableCamera">Enable camera</button><button id="capturePhoto">Capture</button></div><p id="cameraStatus">Camera access is optional.</p>';
-  if (name === 'safari') return '<h2>Safari</h2><div class="browser-bar"><input class="browser-input" id="browserAddress" value="https://www.apple.com" aria-label="Website address"><button class="primary" id="openWebsite">Go</button></div><div class="browser-page"><b>EF Safari</b><p>Browse the web using your default Windows browser.</p><small>External sites open outside the simulator.</small></div>';
+  if (name === 'safari') return '<h2>Safari</h2><div class="browser-bar"><button class="browser-nav" id="browserBack" aria-label="Back">‹</button><button class="browser-nav" id="browserForward" aria-label="Forward">›</button><button class="browser-nav" id="browserReload" aria-label="Reload">↻</button><input class="browser-input" id="browserAddress" value="https://www.google.com" aria-label="Website address" spellcheck="false"><button class="primary" id="openWebsite">Go</button></div><div class="browser-status" id="browserStatus">Secure in-app browser · Internet required</div><div class="browser-viewport" id="browserViewport"><div class="browser-placeholder">Loading EF Browser…</div></div>';
   if (name === 'music') return '<h2>Music</h2><div class="music-art">♫</div><p style="text-align:center">A Moment of Calm</p><p style="text-align:center">EF Sound Studio</p><div class="music-controls"><button id="prevTrack">◀</button>　<button id="playTrack">▶</button>　<button id="nextTrack">▶</button></div><p id="musicStatus" style="text-align:center">Ready to play</p>';
   if (name === 'calculator') return '<h2>Calculator</h2><div class="calc-screen" id="calcScreen">0</div><div class="calc-grid">'+['AC','±','%','÷','7','8','9','×','4','5','6','−','1','2','3','+','0','.','='].map(v=>'<button class="'+(['÷','×','−','+','='].includes(v)?'operator':'')+'" data-calc="'+v+'">'+v+'</button>').join('')+'</div>';
   return '<h2>EF iPhone</h2><p>App is ready.</p>';
@@ -29,7 +29,36 @@ function openApp(name) {
   if (name==='camera') startCamera();
   bindAppEvents(name);
 }
-function stopCamera(){if(activeStream){activeStream.getTracks().forEach(track=>track.stop());activeStream=null;}}
+
+function updateBrowserBounds(){
+  if(current!=='app'||$('appTitle').textContent!=='Safari')return;
+  const viewport=$('browserViewport');if(!viewport)return;
+  const r=viewport.getBoundingClientRect();
+  window.efDevice.browser.setBounds({x:r.left,y:r.top,width:r.width,height:r.height});
+}
+function scheduleBrowserBounds(){
+  clearTimeout(browserBoundsTimer);
+  browserBoundsTimer=setTimeout(updateBrowserBounds,80);
+}
+async function startEmbeddedBrowser(){
+  const viewport=$('browserViewport');
+  await window.efDevice.browser.show();
+  scheduleBrowserBounds();
+  const state=await window.efDevice.browser.state();
+  if(state.url){$('browserAddress').value=state.url;$('browserStatus').textContent='Browsing inside EF · '+new URL(state.url).hostname;}
+  else await window.efDevice.browser.navigate('https://www.google.com');
+  updateBrowserButtons();
+  window.efDevice.browser.onError(error=>{$('browserStatus').textContent='Page could not load: '+error.description;});
+}
+async function updateBrowserButtons(){
+  const state=await window.efDevice.browser.state();
+  if($('browserBack'))$('browserBack').disabled=!state.canGoBack;
+  if($('browserForward'))$('browserForward').disabled=!state.canGoForward;
+  if(state.url&&$('browserAddress'))$('browserAddress').value=state.url;
+}
+window.efDevice?.browser.onResize(scheduleBrowserBounds);
+window.addEventListener('resize',scheduleBrowserBounds);
+\nfunction stopCamera(){if(activeStream){activeStream.getTracks().forEach(track=>track.stop());activeStream=null;}}
 async function startCamera(){
   $('enableCamera').addEventListener('click',async()=>{
     try{activeStream=await navigator.mediaDevices.getUserMedia({video:true,audio:false});const preview=$('cameraPreview');preview.innerHTML='<video autoplay playsinline></video>';preview.querySelector('video').srcObject=activeStream;$('cameraStatus').textContent='Camera is active on this PC.';}
