@@ -1,0 +1,64 @@
+const $ = id => document.getElementById(id);
+const screens = { lock:$('lockView'), home:$('homeView'), app:$('appView'), 'control-center':$('controlView') };
+let current = 'lock', activeStream = null, dialValue = '';
+function updateClock() {
+  const now = new Date(), time = EFCore.formatClock(now);
+  $('statusTime').textContent = time; $('lockClock').textContent = time;
+  $('lockDate').textContent = new Intl.DateTimeFormat(undefined,{weekday:'long',month:'long',day:'numeric'}).format(now);
+}
+function showScreen(name) {
+  if (!screens[name]) name = 'home';
+  Object.entries(screens).forEach(([key,node]) => node.classList.toggle('hidden',key !== name));
+  current = name; $('homeIndicator').style.display = name === 'control-center' ? 'none' : 'block';
+  if (name !== 'app') stopCamera();
+}
+function appMarkup(name) {
+  if (name === 'settings') return '<div class="contact-card"><div class="avatar">E</div><div><b>EF iPhone</b><small>EF OS 1.0 · Simulator</small></div></div><h2>Settings</h2><div class="setting-group"><div class="setting-row"><div>Airplane Mode<small>Disconnect wireless radios</small></div><button class="toggle"></button></div><div class="setting-row"><div>Wi-Fi<small>Connected to EF-WiFi</small></div><button class="toggle on"></button></div><div class="setting-row"><div>Bluetooth<small>Discoverable</small></div><button class="toggle on"></button></div><div class="setting-row"><div>Mobile Data<small>Cellular data simulation</small></div><button class="toggle"></button></div></div><div class="setting-group"><div class="setting-row">Display & Brightness</div><div class="setting-row">Sounds & Haptics</div><div class="setting-row">Wallpaper</div><div class="setting-row">About · Version 1.0.0</div></div>';
+  if (name === 'messages') return '<h2>Messages</h2><div class="contact-card"><div class="avatar">F</div><div><b>Flavia</b><small>iMessage · Today</small></div></div><div class="message-bubble">Hello! Welcome to your new EF iPhone. 😊</div><div class="message-input"><input id="messageText" placeholder="iMessage"><button id="sendMessage">↑</button></div>';
+  if (name === 'phone') return '<h2>Keypad</h2><div class="dial-display" id="dialDisplay">'+(dialValue || ' ')+'</div><div class="dial-grid">'+['1','2','3','4','5','6','7','8','9','*','0','#'].map(n=>'<button data-digit="'+n+'">'+n+'</button>').join('')+'</div><button class="call-button" id="callButton">☎</button><p id="callStatus" style="text-align:center"></p>';
+  if (name === 'photos') return '<h2>Library</h2><p>Your moments, beautifully organised.</p><div class="photo-grid">'+Array.from({length:18},(_,i)=>'<div class="photo-tile" title="Sample photo '+(i+1)+'"></div>').join('')+'</div>';
+  if (name === 'camera') return '<h2>Camera</h2><div class="camera-preview" id="cameraPreview"><div>◉<br><br>Camera preview<br><small>Allow camera access to use your webcam</small></div></div><div class="camera-actions"><button id="enableCamera">Enable camera</button><button id="capturePhoto">Capture</button></div><p id="cameraStatus">Camera access is optional.</p>';
+  if (name === 'safari') return '<h2>Safari</h2><div class="browser-bar"><input class="browser-input" id="browserAddress" value="https://www.apple.com" aria-label="Website address"><button class="primary" id="openWebsite">Go</button></div><div class="browser-page"><b>EF Safari</b><p>Browse the web using your default Windows browser.</p><small>External sites open outside the simulator.</small></div>';
+  if (name === 'music') return '<h2>Music</h2><div class="music-art">♫</div><p style="text-align:center">A Moment of Calm</p><p style="text-align:center">EF Sound Studio</p><div class="music-controls"><button id="prevTrack">◀</button>　<button id="playTrack">▶</button>　<button id="nextTrack">▶</button></div><p id="musicStatus" style="text-align:center">Ready to play</p>';
+  if (name === 'calculator') return '<h2>Calculator</h2><div class="calc-screen" id="calcScreen">0</div><div class="calc-grid">'+['AC','±','%','÷','7','8','9','×','4','5','6','−','1','2','3','+','0','.','='].map(v=>'<button class="'+(['÷','×','−','+','='].includes(v)?'operator':'')+'" data-calc="'+v+'">'+v+'</button>').join('')+'</div>';
+  return '<h2>EF iPhone</h2><p>App is ready.</p>';
+}
+function openApp(name) {
+  const titles={settings:'Settings',phone:'Phone',messages:'Messages',photos:'Photos',camera:'Camera',safari:'Safari',music:'Music',calculator:'Calculator'};
+  $('appTitle').textContent=titles[name]||'App'; $('appContent').innerHTML=appMarkup(name); showScreen('app');
+  if (name==='camera') startCamera();
+  bindAppEvents(name);
+}
+function stopCamera(){if(activeStream){activeStream.getTracks().forEach(track=>track.stop());activeStream=null;}}
+async function startCamera(){
+  $('enableCamera').addEventListener('click',async()=>{
+    try{activeStream=await navigator.mediaDevices.getUserMedia({video:true,audio:false});const preview=$('cameraPreview');preview.innerHTML='<video autoplay playsinline></video>';preview.querySelector('video').srcObject=activeStream;$('cameraStatus').textContent='Camera is active on this PC.';}
+    catch{$('cameraStatus').textContent='Permission denied or no camera is available.';}
+  });
+  $('capturePhoto').addEventListener('click',()=>{$('cameraStatus').textContent=activeStream?'Live preview active. Photo saving is not included.':'Enable the camera first.';});
+}
+function bindAppEvents(name){
+  $('appContent').querySelectorAll('.toggle').forEach(button=>button.addEventListener('click',()=>button.classList.toggle('on')));
+  if(name==='messages')$('sendMessage').addEventListener('click',()=>{const input=$('messageText');if(!input.value.trim())return;const bubble=document.createElement('div');bubble.className='message-bubble';bubble.textContent=input.value;$('appContent').insertBefore(bubble,$('appContent').querySelector('.message-input'));input.value='';});
+  if(name==='phone'){
+    $('appContent').querySelectorAll('[data-digit]').forEach(button=>button.addEventListener('click',()=>{dialValue=(dialValue+button.dataset.digit).slice(0,18);$('dialDisplay').textContent=dialValue;}));
+    $('callButton').addEventListener('click',()=>$('callStatus').textContent=dialValue?'Calling is simulated — no call was placed.':'Enter a number first.');
+  }
+  if(name==='safari')$('openWebsite').addEventListener('click',()=>{let url=$('browserAddress').value.trim();if(!/^https?:\/\//i.test(url))url='https://'+url;if(/^https?:\/\/[^\s]+$/i.test(url))window.open(url,'_blank','noopener');});
+  if(name==='music'){let playing=false;$('playTrack').addEventListener('click',()=>{playing=!playing;$('playTrack').textContent=playing?'Ⅱ':'▶';$('musicStatus').textContent=playing?'Now playing · A Moment of Calm':'Paused';});['prevTrack','nextTrack'].forEach(id=>$(id).addEventListener('click',()=>$('musicStatus').textContent='Sample playlist · A Moment of Calm'));}
+  if(name==='calculator'){
+    let expression='';
+    $('appContent').querySelectorAll('[data-calc]').forEach(button=>button.addEventListener('click',()=>{const key=button.dataset.calc;if(key==='AC')expression='';else if(key==='=')expression=EFCore.calculate(expression);else if(key==='±')expression=expression.startsWith('-')?expression.slice(1):'-'+expression;else expression+=key;$('calcScreen').textContent=expression||'0';}));
+  }
+}
+document.querySelectorAll('[data-app]').forEach(button=>button.addEventListener('click',()=>openApp(button.dataset.app)));
+document.querySelectorAll('[data-action]').forEach(button=>button.addEventListener('click',()=>{const action=button.dataset.action;if(action==='home'||action==='lock'||action==='control-center')showScreen(action);else openApp(action);}));
+$('backHome').addEventListener('click',()=>showScreen('home'));$('homeIndicator').addEventListener('click',()=>showScreen('home'));$('ccDone').addEventListener('click',()=>showScreen('home'));
+$('island').addEventListener('click',()=>{const expanded=$('island').classList.toggle('expanded');$('island').style.width=expanded?'190px':'108px';$('island').style.height=expanded?'54px':'29px';});
+$('restartBtn').addEventListener('click',()=>{stopCamera();dialValue='';showScreen('lock');updateClock();});
+let touchStart=null;
+$('screen').addEventListener('touchstart',event=>{touchStart=event.changedTouches[0].clientY;},{passive:true});
+$('screen').addEventListener('touchend',event=>{if(touchStart!==null&&touchStart-event.changedTouches[0].clientY>35&&current==='lock')showScreen('home');touchStart=null;});
+$('screen').addEventListener('dblclick',()=>{if(current==='lock')showScreen('home');});
+document.addEventListener('keydown',event=>{if(event.target.matches('input'))return;const key=event.key.toLowerCase();if(key==='h')showScreen('home');if(key==='l')showScreen('lock');if(key==='c')showScreen('control-center');if(event.key==='Escape')showScreen('home');});
+updateClock();setInterval(updateClock,15000);
