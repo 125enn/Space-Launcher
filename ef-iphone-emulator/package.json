@@ -1,6 +1,6 @@
 {
   "name": "ef-iphone-emulator",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "description": "An iPhone-inspired Windows simulator with an isolated embedded web browser.",
   "main": "src/main.js",
   "scripts": {
