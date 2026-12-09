@@ -1,6 +1,7 @@
 const $ = id => document.getElementById(id);
 const screens = { lock:$('lockView'), home:$('homeView'), app:$('appView'), 'control-center':$('controlView') };
-let current = 'lock', activeStream = null, dialValue = '';\nlet browserBoundsTimer = null;
+let current = 'lock', activeStream = null, dialValue = '';
+let browserBoundsTimer = null;
 function updateClock() {
   const now = new Date(), time = EFCore.formatClock(now);
   $('statusTime').textContent = time; $('lockClock').textContent = time;
@@ -10,7 +11,8 @@ function showScreen(name) {
   if (!screens[name]) name = 'home';
   Object.entries(screens).forEach(([key,node]) => node.classList.toggle('hidden',key !== name));
   current = name; $('homeIndicator').style.display = name === 'control-center' ? 'none' : 'block';
-  if (name !== 'app') stopCamera();\n  if (name !== 'app' || $('appTitle').textContent !== 'Safari') window.efDevice?.browser.hide();
+  if (name !== 'app') stopCamera();
+  if (name !== 'app' || $('appTitle').textContent !== 'Safari') window.efDevice?.browser.hide();
 }
 function appMarkup(name) {
   if (name === 'settings') return '<div class="contact-card"><div class="avatar">E</div><div><b>EF iPhone</b><small>EF OS 1.0 · Simulator</small></div></div><h2>Settings</h2><div class="setting-group"><div class="setting-row"><div>Airplane Mode<small>Disconnect wireless radios</small></div><button class="toggle"></button></div><div class="setting-row"><div>Wi-Fi<small>Connected to EF-WiFi</small></div><button class="toggle on"></button></div><div class="setting-row"><div>Bluetooth<small>Discoverable</small></div><button class="toggle on"></button></div><div class="setting-row"><div>Mobile Data<small>Cellular data simulation</small></div><button class="toggle"></button></div></div><div class="setting-group"><div class="setting-row">Display & Brightness</div><div class="setting-row">Sounds & Haptics</div><div class="setting-row">Wallpaper</div><div class="setting-row">About · Version 1.0.0</div></div>';
@@ -28,6 +30,7 @@ function openApp(name) {
   $('appTitle').textContent=titles[name]||'App'; $('appContent').innerHTML=appMarkup(name); showScreen('app');
   if (name==='camera') startCamera();
   bindAppEvents(name);
+  if (name === 'safari') startEmbeddedBrowser();
 }
 
 function updateBrowserBounds(){
@@ -58,7 +61,8 @@ async function updateBrowserButtons(){
 }
 window.efDevice?.browser.onResize(scheduleBrowserBounds);
 window.addEventListener('resize',scheduleBrowserBounds);
-\nfunction stopCamera(){if(activeStream){activeStream.getTracks().forEach(track=>track.stop());activeStream=null;}}
+
+function stopCamera(){if(activeStream){activeStream.getTracks().forEach(track=>track.stop());activeStream=null;}}
 async function startCamera(){
   $('enableCamera').addEventListener('click',async()=>{
     try{activeStream=await navigator.mediaDevices.getUserMedia({video:true,audio:false});const preview=$('cameraPreview');preview.innerHTML='<video autoplay playsinline></video>';preview.querySelector('video').srcObject=activeStream;$('cameraStatus').textContent='Camera is active on this PC.';}
@@ -73,7 +77,14 @@ function bindAppEvents(name){
     $('appContent').querySelectorAll('[data-digit]').forEach(button=>button.addEventListener('click',()=>{dialValue=(dialValue+button.dataset.digit).slice(0,18);$('dialDisplay').textContent=dialValue;}));
     $('callButton').addEventListener('click',()=>$('callStatus').textContent=dialValue?'Calling is simulated — no call was placed.':'Enter a number first.');
   }
-  if(name==='safari')$('openWebsite').addEventListener('click',()=>{let url=$('browserAddress').value.trim();if(!/^https?:\/\//i.test(url))url='https://'+url;if(/^https?:\/\/[^\s]+$/i.test(url))window.open(url,'_blank','noopener');});
+  if(name==='safari'){
+    const go=async()=>{const address=$('browserAddress');const url=EFCore.normalizeBrowserUrl(address.value);if(!url){$('browserStatus').textContent='Enter a valid website or search phrase.';return;}address.value=url;$('browserStatus').textContent='Loading inside EF…';const result=await window.efDevice.browser.navigate(url);$('browserStatus').textContent=result.ok?'Browsing inside EF · '+new URL(result.url).hostname:result.error;updateBrowserButtons();};
+    $('openWebsite').addEventListener('click',go);
+    $('browserAddress').addEventListener('keydown',event=>{if(event.key==='Enter')go();});
+    $('browserBack').addEventListener('click',async()=>{await window.efDevice.browser.action('back');setTimeout(updateBrowserButtons,250);});
+    $('browserForward').addEventListener('click',async()=>{await window.efDevice.browser.action('forward');setTimeout(updateBrowserButtons,250);});
+    $('browserReload').addEventListener('click',()=>window.efDevice.browser.action('reload'));
+  }
   if(name==='music'){let playing=false;$('playTrack').addEventListener('click',()=>{playing=!playing;$('playTrack').textContent=playing?'Ⅱ':'▶';$('musicStatus').textContent=playing?'Now playing · A Moment of Calm':'Paused';});['prevTrack','nextTrack'].forEach(id=>$(id).addEventListener('click',()=>$('musicStatus').textContent='Sample playlist · A Moment of Calm'));}
   if(name==='calculator'){
     let expression='';
